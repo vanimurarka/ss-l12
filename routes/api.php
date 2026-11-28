@@ -11,10 +11,14 @@ use App\Http\Controllers\Api\AuthController;
 // Route::apiResource('posts', PostController::class);
 
 Route::post('/auth/token', [AuthController::class, 'token']);
-Route::get('/test', function() {
-        Log::info('in test route');
-        Log::info($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? null);
-    });
+Route::get('/test', function (Request $request) {
+    return response()->json([
+        'has_bearer_token'   => (bool) $request->bearerToken(),
+        'http_authorization' => $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? $request->header('Authorization'),
+    ]);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/revoke', [AuthController::class, 'revoke']);
